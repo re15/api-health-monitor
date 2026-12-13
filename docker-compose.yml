@@ -1,0 +1,36 @@
+# Runs PostgreSQL + the app (API, scheduler and bundled frontend): docker compose up --build
+# then open http://localhost:8091
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: health_monitor
+      POSTGRES_USER: monitor
+      POSTGRES_PASSWORD: monitor
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitor -d health_monitor"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/health_monitor
+      DB_USERNAME: monitor
+      DB_PASSWORD: monitor
+      JWT_SECRET: ${JWT_SECRET:-docker-compose-local-secret-change-me-0123456789}
+      DEMO_DATA_ENABLED: "true"
+      # Optional email alerts, e.g. Gmail SMTP with an app password:
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    ports:
+      - "8091:8091"
+
+volumes:
+  pgdata:

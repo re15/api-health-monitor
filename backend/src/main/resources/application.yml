@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: api-health-monitor
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/health_monitor}
+    username: ${DB_USERNAME:travel}
+    password: ${DB_PASSWORD:travel}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  # Email alerts are optional: they switch on when MAIL_HOST is set (e.g. Gmail SMTP with an app password).
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+
+server:
+  port: ${PORT:8091}
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  health:
+    mail:
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-secret-change-me-please-0123456789}
+    expiry-minutes: ${JWT_EXPIRY_MINUTES:1440}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5174}
+  demo:
+    enabled: ${DEMO_DATA_ENABLED:true}
+  monitor:
+    scheduler-enabled: ${CHECK_SCHEDULER_ENABLED:true}
+    dispatch-interval-ms: 5000
+    batch-size: 50
+    worker-threads: 8
+    min-interval-seconds: ${MIN_CHECK_INTERVAL_SECONDS:60}
+    max-monitors-per-user: 20
+    retention-days: ${CHECK_RETENTION_DAYS:30}
+    # Blocks checks against localhost / private networks (SSRF protection). Only enable for local testing.
+    allow-private-targets: ${ALLOW_PRIVATE_TARGETS:false}
+    user-agent: ${CHECK_USER_AGENT:ApiHealthMonitor/1.0 (portfolio project)}
+  alerts:
+    from-address: ${ALERT_FROM_ADDRESS:alerts@healthmonitor.local}
+
+logging:
+  level:
+    com.healthmonitor: INFO
